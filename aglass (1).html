@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A-Glass — The Future of Universal Accessibility</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050507;
+    --white: #f0f0ed;
+    --accent: #00e5ff;
+    --accent2: #7c3aff;
+    --accent3: #ff6b35;
+    --glass: rgba(255,255,255,0.04);
+    --border: rgba(0,229,255,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s ease, opacity 0.2s;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(5,5,7,0.95), transparent);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+  nav ul { list-style: none; display: flex; gap: 32px; }
+  nav a {
+    color: rgba(240,240,237,0.55);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--accent); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 24px 80px;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(124,58,255,0.07) 0%, transparent 70%);
+    top: 30%; left: 20%; pointer-events: none;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(48px, 8vw, 104px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+  h1 em { color: var(--accent); font-style: normal; }
+  .hero-sub {
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(240,240,237,0.55);
+    max-width: 500px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+  .cta-row {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0,229,255,0.4); }
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(240,240,237,0.2);
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* GLASSES SVG HERO */
+  .hero-glasses {
+    margin: 60px auto 0;
+    opacity: 0;
+    animation: fadeUp 1s ease 1s forwards;
+    position: relative;
+  }
+  .glasses-svg { filter: drop-shadow(0 0 40px rgba(0,229,255,0.3)); }
+
+  /* SECTIONS COMMON */
+  section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .divider {
+    width: 60px; height: 2px;
+    background: var(--accent);
+    margin-bottom: 40px;
+  }
+
+  /* PROBLEM */
+  #problem { text-align: center; max-width: 900px; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin: 60px 0;
+  }
+  .stat-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .stat-desc { font-size: 11px; color: rgba(240,240,237,0.55); line-height: 1.6; letter-spacing: 0.05em; }
+  .problem-quote {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: 700;
+    color: var(--white);
+    border-left: 3px solid var(--accent);
+    padding-left: 24px;
+    text-align: left;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* MISSION */
+  #mission {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .mission-text p { color: rgba(240,240,237,0.65); line-height: 1.8; margin-bottom: 24px; font-size: 14px; }
+  .mission-motto {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: 32px;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    position: relative;
+  }
+  .mission-motto::before { content: '"'; font-size: 80px; color: var(--accent); opacity: 0.15; position: absolute; top: -10px; left: 16px; font-family: 'Syne', sans-serif; line-height: 1; }
+  .mission-visual {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .mission-pill {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex; align-items: center; gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .mission-pill:hover { border-color: var(--accent); }
+  .pill-icon { font-size: 24px; flex-shrink: 0; }
+  .pill-text { font-size: 12px; color: rgba(240,240,237,0.7); line-height: 1.5; }
+  .pill-text strong { display: block; color: var(--white); font-family: 'Syne', sans-serif; font-size: 14px; margin-bottom: 4px; }
+
+  /* PRODUCTS */
+  #products { text-align: center; }
+  .products-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 60px;
+  }
+  .product-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: 56px 40px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .product-card:hover { border-color: var(--accent); }
+  .product-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(0,229,255,0.04), transparent 60%);
+  }
+  .product-tag {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+  }
+  .product-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px; font-weight: 800; margin-bottom: 16px;
+  }
+  .product-card p { font-size: 13px; color: rgba(240,240,237,0.6); line-height: 1.8; margin-bottom: 28px; }
+  .feature-list { list-style: none; }
+  .feature-list li {
+    font-size: 12px; color: rgba(240,240,237,0.7);
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .feature-list li::before { content: '→'; color: var(--accent); font-size: 12px; }
+
+  /* HOW IT WORKS */
+  #how {
+    padding: 100px 24px;
+    background: linear-gradient(to bottom, transparent, rgba(0,229,255,0.02), transparent);
+  }
+  #how > div { max-width: 1100px; margin: 0 auto; }
+  .steps-container { margin-top: 60px; }
+  .step {
+    display: grid; grid-template-columns: 80px 1fr; gap: 32px;
+    padding: 40px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    align-items: start;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px; font-weight: 800;
+    color: rgba(0,229,255,0.15);
+    line-height: 1;
+  }
+  .step-content h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700; margin-bottom: 12px;
+  }
+  .step-content p { font-size: 13px; color: rgba(240,240,237,0.6); line-height: 1.8; }
+  .step-tech {
+    display: inline-block;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    color: var(--accent);
+    font-size: 10px; letter-spacing: 0.15em;
+    padding: 6px 14px;
+    margin-top: 16px;
+  }
+
+  /* BONE CONDUCTION */
+  #bone {
+    padding: 100px 24px;
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .bone-visual {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: 48px;
+    text-align: center;
+    position: relative;
+  }
+  .bone-chain {
+    display: flex; flex-direction: column; gap: 0; align-items: center;
+  }
+  .bone-step {
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 18px 40px;
+    width: 100%;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    text-align: center;
+  }
+  .bone-arrow {
+    color: var(--accent); font-size: 20px; padding: 8px 0;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  .bone-badge {
+    margin-top: 24px;
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.3);
+    color: #ff6b35;
+    font-size: 11px; letter-spacing: 0.1em;
+    padding: 10px 20px;
+    text-align: center;
+  }
+
+  /* HEARING */
+  #hearing { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+  .hearing-features {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 60px;
+  }
+  .hearing-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    padding: 36px 28px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .hearing-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+  .hcard-icon { font-size: 32px; margin-bottom: 20px; display: block; }
+  .hearing-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700; margin-bottom: 12px;
+  }
+  .hearing-card p { font-size: 12px; color: rgba(240,240,237,0.6); line-height: 1.8; }
+
+  /* DEMO VOICE */
+  #demo { padding: 100px 24px; text-align: center; }
+  .demo-terminal {
+    max-width: 700px; margin: 60px auto;
+    background: rgba(5,5,7,0.8);
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    overflow: hidden;
+  }
+  .terminal-bar {
+    background: rgba(255,255,255,0.04);
+    padding: 12px 20px;
+    display: flex; gap: 8px; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .terminal-body { padding: 32px; text-align: left; }
+  .t-line { font-size: 13px; line-height: 2; }
+  .t-prompt { color: var(--accent); }
+  .t-user { color: var(--white); }
+  .t-ai { color: rgba(240,240,237,0.6); }
+  .t-ai span { color: #ff6b35; }
+  .cursor-blink { animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* DESIGN */
+  #design { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+  .design-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; margin-top: 60px; }
+  .design-card {
+    background: var(--glass); border: 1px solid var(--border);
+    padding: 32px 24px; text-align: center;
+  }
+  .design-card .icon { font-size: 28px; margin-bottom: 16px; }
+  .design-card h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .design-card p { font-size: 11px; color: rgba(240,240,237,0.55); line-height: 1.7; }
+
+  /* MARKET */
+  #market { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+  .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 60px; }
+  .market-card {
+    background: var(--glass); border: 1px solid var(--border); padding: 40px;
+  }
+  .market-card h3 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+  .market-card p { font-size: 13px; color: rgba(240,240,237,0.6); line-height: 1.8; }
+  .market-card ul { list-style: none; margin-top: 20px; }
+  .market-card ul li {
+    font-size: 12px; color: rgba(240,240,237,0.7);
+    padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .market-card ul li::before { content: '◆'; color: var(--accent); font-size: 6px; }
+
+  /* PRICING */
+  #pricing { padding: 100px 24px; text-align: center; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; max-width: 900px; margin: 60px auto 0; }
+  .price-card {
+    background: var(--glass); border: 1px solid var(--border); padding: 48px 32px;
+    position: relative; transition: border-color 0.2s;
+  }
+  .price-card:hover { border-color: var(--accent); }
+  .price-card.featured {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.04);
+  }
+  .price-card.featured::before {
+    content: 'BEST VALUE';
+    position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: var(--black);
+    font-size: 9px; letter-spacing: 0.2em; font-weight: 700;
+    padding: 4px 16px;
+  }
+  .price-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,240,237,0.5); margin-bottom: 12px; }
+  .price-num {
+    font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--accent);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .price-sub { font-size: 11px; color: rgba(240,240,237,0.4); margin-bottom: 32px; }
+  .price-desc { font-size: 13px; color: rgba(240,240,237,0.65); line-height: 1.7; }
+
+  /* INVEST */
+  #invest {
+    padding: 140px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .invest-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,229,255,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  #invest h2 { font-size: clamp(40px, 6vw, 80px); }
+  .invest-ask {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 56px);
+    font-weight: 800;
+    color: var(--accent);
+    margin: 24px 0 16px;
+  }
+  .invest-eq {
+    font-size: 14px; color: rgba(240,240,237,0.5); margin-bottom: 48px;
+  }
+  .invest-cta {
+    max-width: 700px; margin: 0 auto 48px;
+    font-size: 18px; color: rgba(240,240,237,0.7); line-height: 1.7;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 40px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1200px; margin: 0 auto;
+  }
+  footer p { font-size: 11px; color: rgba(240,240,237,0.3); }
+  footer .logo { font-size: 18px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav ul { display: none; }
+    nav { padding: 16px 24px; }
+    #mission, #bone { grid-template-columns: 1fr; gap: 40px; }
+    .products-grid, .market-grid, .hearing-features { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .design-grid { grid-template-columns: repeat(2,1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">A<span>-</span>Glass</a>
+  <ul>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#how">Technology</a></li>
+    <li><a href="#design">Design</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#invest">Invest</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding:0; max-width:100%; margin:0;">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <p class="eyebrow">Artificial Intelligence · Augmented Reality · Accessibility</p>
+  <h1>The Future of<br><em>Universal</em><br>Accessibility</h1>
+  <p class="hero-sub">Empowering senses through AI and AR — designed for the blind, visually impaired, deaf, and hard of hearing.</p>
+  <div class="cta-row">
+    <a href="#products" class="btn-primary">Explore Products</a>
+    <a href="#invest" class="btn-outline">Investment Opportunity</a>
+  </div>
+
+  <div class="hero-glasses">
+    <svg class="glasses-svg" width="520" height="180" viewBox="0 0 520 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Frame bridge -->
+      <rect x="210" y="75" width="100" height="8" rx="4" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/>
+      <!-- Left lens -->
+      <rect x="60" y="50" width="140" height="90" rx="20" fill="rgba(0,229,255,0.04)" stroke="#00e5ff" stroke-width="1.5"/>
+      <!-- Right lens -->
+      <rect x="320" y="50" width="140" height="90" rx="20" fill="rgba(124,58,255,0.04)" stroke="#7c3aff" stroke-width="1.5"/>
+      <!-- Left temple -->
+      <path d="M60 90 L10 100" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      <!-- Right temple -->
+      <path d="M460 90 L510 100" stroke="#7c3aff" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      <!-- HUD elements in left lens -->
+      <rect x="80" y="70" width="40" height="4" rx="2" fill="#00e5ff" opacity="0.3"/>
+      <rect x="80" y="80" width="60" height="4" rx="2" fill="#00e5ff" opacity="0.2"/>
+      <rect x="80" y="90" width="30" height="4" rx="2" fill="#00e5ff" opacity="0.15"/>
+      <circle cx="170" cy="100" r="14" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.4"/>
+      <circle cx="170" cy="100" r="6" fill="#00e5ff" opacity="0.15"/>
+      <!-- Scan lines in right lens -->
+      <line x1="340" y1="68" x2="440" y2="68" stroke="#7c3aff" stroke-width="0.5" opacity="0.4"/>
+      <line x1="340" y1="80" x2="440" y2="80" stroke="#7c3aff" stroke-width="0.5" opacity="0.3"/>
+      <line x1="340" y1="92" x2="440" y2="92" stroke="#7c3aff" stroke-width="0.5" opacity="0.25"/>
+      <line x1="340" y1="104" x2="440" y2="104" stroke="#7c3aff" stroke-width="0.5" opacity="0.2"/>
+      <line x1="340" y1="116" x2="440" y2="116" stroke="#7c3aff" stroke-width="0.5" opacity="0.15"/>
+      <!-- Camera dot -->
+      <circle cx="195" cy="65" r="4" fill="#00e5ff" opacity="0.8"/>
+      <circle cx="195" cy="65" r="8" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.3"/>
+      <!-- Mic indicator -->
+      <circle cx="325" cy="65" r="4" fill="#7c3aff" opacity="0.8"/>
+      <circle cx="325" cy="65" r="8" fill="none" stroke="#7c3aff" stroke-width="1" opacity="0.3"/>
+      <!-- Labels -->
+      <text x="186" y="40" fill="#00e5ff" font-family="monospace" font-size="9" opacity="0.6" text-anchor="middle">4K AI CAMERA</text>
+      <text x="325" y="40" fill="#7c3aff" font-family="monospace" font-size="9" opacity="0.6" text-anchor="middle">MIC ARRAY</text>
+    </svg>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem" style="max-width:1100px; padding: 100px 24px; margin: 0 auto; text-align:center;">
+  <p class="section-label reveal">The Challenge</p>
+  <h2 class="reveal">Millions face a world<br>not designed for them</h2>
+  <div class="divider reveal" style="margin: 0 auto 40px;"></div>
+
+  <div class="stats-grid reveal">
+    <div class="stat-card">
+      <span class="stat-num">2.2B</span>
+      <p class="stat-desc">People worldwide live with some form of visual impairment or blindness</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">1.5B</span>
+      <p class="stat-desc">People globally experience some degree of hearing loss</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">$1T+</span>
+      <p class="stat-desc">Annual economic impact of untreated hearing loss alone</p>
+    </div>
+  </div>
+
+  <div class="problem-quote reveal">
+    "The world is not designed for everyone<span style="color:var(--accent)">...</span> yet."
+  </div>
+</section>
+
+<!-- MISSION -->
+<section id="mission" style="padding: 100px 24px;">
+  <div class="mission-text reveal">
+    <p class="section-label">Our Mission</p>
+    <h2>Bridging technology<br>and human senses</h2>
+    <div class="divider"></div>
+    <p>We believe every person deserves full participation in the world around them. A-Glass is our answer — technology that disappears into daily life, becoming a natural extension of human perception.</p>
+    <div class="mission-motto">
+      Independence is not a luxury — it's a right.
+    </div>
+  </div>
+  <div class="mission-visual reveal">
+    <div class="mission-pill">
+      <span class="pill-icon">👁</span>
+      <div class="pill-text">
+        <strong>A-Glass Vision</strong>
+        AI-powered sight for the blind and visually impaired
+      </div>
+    </div>
+    <div class="mission-pill">
+      <span class="pill-icon">👂</span>
+      <div class="pill-text">
+        <strong>A-Glass Hearing</strong>
+        Real-time subtitles for the deaf and hard of hearing
+      </div>
+    </div>
+    <div class="mission-pill">
+      <span class="pill-icon">🌍</span>
+      <div class="pill-text">
+        <strong>Universal Design</strong>
+        One elegant frame. Two revolutionary versions.
+      </div>
+    </div>
+    <div class="mission-pill">
+      <span class="pill-icon">🤝</span>
+      <div class="pill-text">
+        <strong>Social Inclusion</strong>
+        Designed to look like high-end fashion eyewear, not a medical device
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" style="padding: 100px 24px; text-align:center; max-width:1100px; margin: 0 auto;">
+  <p class="section-label reveal">Product Overview</p>
+  <h2 class="reveal">One frame.<br>Two revolutions.</h2>
+  <div class="divider reveal" style="margin: 0 auto 0;"></div>
+
+  <div class="products-grid reveal">
+    <div class="product-card">
+      <p class="product-tag">A-Glass Vision</p>
+      <h3>For the Blind &<br>Visually Impaired</h3>
+      <p>A fully integrated AI system that perceives and narrates the world in real-time, giving users the freedom to move, interact, and navigate independently.</p>
+      <ul class="feature-list">
+        <li>4K Ultra-Wide AI Camera</li>
+        <li>Neural Processing Unit (NPU)</li>
+        <li>60fps environment scanning</li>
+        <li>Object, face & text recognition</li>
+        <li>Voice command interface</li>
+        <li>Bone conduction audio</li>
+        <li>GPS navigation narration</li>
+      </ul>
+    </div>
+    <div class="product-card" style="border-color: rgba(124,58,255,0.3);">
+      <p class="product-tag" style="color: #7c3aff;">A-Glass Hearing</p>
+      <h3>For the Deaf &<br>Hard of Hearing</h3>
+      <p>An AR heads-up display that transcribes the world around you — speech, environmental sounds, and alerts — directly in your field of vision.</p>
+      <ul class="feature-list">
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span style="color:#7c3aff; font-size:12px;">→</span>AR HUD display</li>
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span style="color:#7c3aff;">→</span>Multi-directional microphones</li>
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span style="color:#7c3aff;">→</span>Real-time speech-to-text</li>
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span style="color:#7c3aff;">→</span>Speaker identification</li>
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span style="color:#7c3aff;">→</span>Sound direction mapping</li>
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span style="color:#7c3aff;">→</span>Visual environmental alerts</li>
+        <li style="list-style:none; display:flex; gap:10px; align-items:center; padding: 8px 0;"><span style="color:#7c3aff;">→</span>GPS arrow overlay</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div id="how" style="padding: 100px 24px; background: linear-gradient(to bottom, transparent, rgba(0,229,255,0.015), transparent);">
+<div style="max-width:1100px; margin: 0 auto;">
+  <p class="section-label reveal">A-Glass Vision — Technology</p>
+  <h2 class="reveal">How it sees<br>your world</h2>
+  <div class="divider reveal"></div>
+
+  <div class="steps-container">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>4K Ultra-Wide AI Camera</h3>
+        <p>The camera captures your environment at 60 frames per second with an ultra-wide field of view, ensuring no detail is missed — from a curb ahead to an expression across the room.</p>
+        <span class="step-tech">60fps · 4K · Ultra-Wide FOV</span>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Neural Processing Unit</h3>
+        <p>The onboard NPU processes every frame in milliseconds, running computer vision models that identify objects, read faces, recognize text, and understand spatial relationships in real-time.</p>
+        <span class="step-tech">On-device AI · &lt;30ms latency</span>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Voice Command Interface</h3>
+        <p>Users interact naturally by speaking to A-Glass. Ask what's in front of you, who's nearby, or what a sign says — and receive an instant, accurate audio description.</p>
+        <div style="margin-top:20px; padding: 20px; background: var(--glass); border: 1px solid var(--border);">
+          <p style="font-size:12px; color: var(--accent); margin-bottom:8px;">USER</p>
+          <p style="font-size:14px; margin-bottom:16px;">"A-Glass, what's in front of me?"</p>
+          <p style="font-size:12px; color: rgba(240,240,237,0.5); margin-bottom:8px;">A-GLASS AI</p>
+          <p style="font-size:14px; color:rgba(240,240,237,0.7);">"A wooden chair, approximately 2 meters ahead. There's a person wearing a red shirt to your left."</p>
+        </div>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>GPS Navigation</h3>
+        <p>Integrated real-time GPS provides turn-by-turn audio navigation. "Turn left in 10 meters" — delivered privately through bone conduction so you stay aware of traffic around you.</p>
+        <span class="step-tech">Real-time GPS · Bone Conduction Audio</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- BONE CONDUCTION -->
+<div id="bone" style="padding: 100px 24px;">
+<div style="max-width:1100px; margin: 0 auto; display:grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items:center;">
+  <div class="reveal">
+    <p class="section-label">Technology Deep Dive</p>
+    <h2>How you hear<br>without ears</h2>
+    <div class="divider"></div>
+    <p style="font-size:14px; color:rgba(240,240,237,0.6); line-height:1.8; margin-bottom:24px;">Traditional audio blocks ambient sound — dangerous for users navigating real environments. A-Glass uses <strong style="color:var(--white)">bone conduction</strong>: vibrations transmitted directly through the temporal bone to the cochlea, bypassing the ear canal entirely.</p>
+    <p style="font-size:14px; color:rgba(240,240,237,0.6); line-height:1.8; margin-bottom:32px;">This means users hear both the AI's guidance and the traffic, voices, and sounds around them <em style="color:var(--accent)">simultaneously</em>. Safety is not an afterthought — it's engineered in.</p>
+    <div style="background: rgba(255,107,53,0.08); border: 1px solid rgba(255,107,53,0.25); padding: 20px 24px;">
+      <p style="font-size:12px; color: #ff6b35; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Safety First</p>
+      <p style="font-size:13px; color:rgba(240,240,237,0.7); line-height:1.7;">AI guidance + ambient awareness at the same time — zero compromise.</p>
+    </div>
+  </div>
+
+  <div class="bone-visual reveal">
+    <p style="font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:rgba(240,240,237,0.4); margin-bottom:24px;">The Science</p>
+    <div class="bone-chain">
+      <div class="bone-step">🔊 Sound</div>
+      <div class="bone-arrow">↓</div>
+      <div class="bone-step">〰️ Vibration</div>
+      <div class="bone-arrow">↓</div>
+      <div class="bone-step" style="border-color:rgba(0,229,255,0.4); background:rgba(0,229,255,0.08);">🐚 Inner Ear (Cochlea)</div>
+      <div class="bone-arrow">↓</div>
+      <div class="bone-step" style="border-color:rgba(124,58,255,0.4); background:rgba(124,58,255,0.08);">⚡ Neural Signal → Brain</div>
+    </div>
+    <div class="bone-badge">
+      No ear canal blocked · Full ambient awareness
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- HEARING FEATURES -->
+<section id="hearing" style="padding: 100px 24px; max-width:1100px; margin: 0 auto;">
+  <p class="section-label reveal">A-Glass Hearing</p>
+  <h2 class="reveal">Subtitles<br>for real life</h2>
+  <div class="divider reveal"></div>
+
+  <div class="hearing-features reveal">
+    <div class="hearing-card">
+      <span class="hcard-icon">💬</span>
+      <h3>Real-Time Transcription</h3>
+      <p>When someone speaks, their words float in your field of vision instantly — high-speed speech-to-text with speaker identification and directional awareness.</p>
+    </div>
+    <div class="hearing-card">
+      <span class="hcard-icon">🚨</span>
+      <h3>Environmental Alerts</h3>
+      <p>If a car honks, a fire alarm sounds, or a dog barks — a flashing visual icon appears immediately on the lens. No sound needed. Full safety awareness.</p>
+    </div>
+    <div class="hearing-card">
+      <span class="hcard-icon">🧭</span>
+      <h3>AR Navigation</h3>
+      <p>Directional arrows and turn-by-turn navigation overlay directly onto your view of the real world — GPS guidance without needing to hear it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" style="padding: 100px 24px; text-align:center; max-width:1100px; margin: 0 auto;">
+  <p class="section-label reveal">Live Demo</p>
+  <h2 class="reveal">Hear the AI<br>come to life</h2>
+  <div class="divider reveal" style="margin: 0 auto;"></div>
+
+  <div class="demo-terminal reveal">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span style="font-size:10px; color: rgba(240,240,237,0.3); margin-left:12px; letter-spacing:0.1em;">A-GLASS VISION · LIVE SESSION</span>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line">
+        <span class="t-prompt">user@a-glass:~$ </span>
+        <span class="t-user">"A-Glass, what's in front of me?"</span>
+      </div>
+      <div class="t-line" style="margin-top:12px;">
+        <span class="t-prompt">a-glass-ai:~$ </span>
+        <span class="t-ai">Scanning environment<span id="dots">...</span></span>
+      </div>
+      <div class="t-line" style="margin-top:8px; padding-left: 120px;">
+        <span class="t-ai">Detected: <span>wooden chair</span> — 1.8m ahead, center.</span>
+      </div>
+      <div class="t-line" style="padding-left: 120px;">
+        <span class="t-ai">Detected: <span>person</span> — red shirt, 2.5m, left side.</span>
+      </div>
+      <div class="t-line" style="padding-left: 120px;">
+        <span class="t-ai">Detected: <span>door</span> — open, 4m ahead, right side.</span>
+      </div>
+      <div class="t-line" style="margin-top:12px;">
+        <span class="t-prompt">user@a-glass:~$ </span>
+        <span class="cursor-blink" style="color:var(--white);">█</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section id="design" style="padding: 100px 24px; max-width: 1100px; margin: 0 auto;">
+  <p class="section-label reveal">Design & Ergonomy</p>
+  <h2 class="reveal">Built for life.<br>Worn with pride.</h2>
+  <div class="divider reveal"></div>
+
+  <div class="design-grid reveal">
+    <div class="design-card">
+      <div class="icon">⚡</div>
+      <h3>Titanium Frame</h3>
+      <p>Aircraft-grade titanium for maximum durability at minimum weight</p>
+    </div>
+    <div class="design-card">
+      <div class="icon">🕊</div>
+      <h3>Carbon Fiber</h3>
+      <p>Ultra-lightweight carbon fiber components designed for 12-hour daily comfort</p>
+    </div>
+    <div class="design-card">
+      <div class="icon">📡</div>
+      <h3>Bluetooth 5.3</h3>
+      <p>Seamless connection to the A-Glass app for real-time GPS and personalization</p>
+    </div>
+    <div class="design-card">
+      <div class="icon">👗</div>
+      <h3>Fashion-First</h3>
+      <p>Looks like premium eyewear. Not a medical device. Social inclusion by design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market" style="padding: 100px 24px; max-width: 1100px; margin: 0 auto;">
+  <p class="section-label reveal">Market Opportunity</p>
+  <h2 class="reveal">A global market<br>waiting for us</h2>
+  <div class="divider reveal"></div>
+
+  <div class="market-grid reveal">
+    <div class="market-card">
+      <h3>Target Audience</h3>
+      <p>The global accessibility market spans billions of potential users across every demographic and geography.</p>
+      <ul>
+        <li>Blind and visually impaired individuals</li>
+        <li>Deaf and hard of hearing communities</li>
+        <li>Elderly users with sensory decline</li>
+        <li>Students and academic institutions</li>
+        <li>Working professionals needing accessibility</li>
+      </ul>
+    </div>
+    <div class="market-card">
+      <h3>B2B Partnerships</h3>
+      <p>Beyond individual consumers, A-Glass opens powerful institutional channels.</p>
+      <ul>
+        <li>NGOs and disability advocacy organizations</li>
+        <li>Hospitals and rehabilitation centers</li>
+        <li>Government accessibility programs</li>
+        <li>Insurance providers covering assistive tech</li>
+        <li>Schools and universities</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="padding: 100px 24px; text-align:center; max-width:1100px; margin: 0 auto;">
+  <p class="section-label reveal">Business Model</p>
+  <h2 class="reveal">Accessible price.<br>Revolutionary product.</h2>
+  <div class="divider reveal" style="margin: 0 auto;"></div>
+
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <p class="price-label">Manufacturing</p>
+      <p class="price-num">$150</p>
+      <p class="price-sub">per unit cost</p>
+      <p class="price-desc">Precision engineered with premium materials while keeping costs controlled through vertical integration.</p>
+    </div>
+    <div class="price-card featured">
+      <p class="price-label">Retail Price</p>
+      <p class="price-num">$499</p>
+      <p class="price-sub">per unit</p>
+      <p class="price-desc">Significantly below existing specialized assistive technology — making access genuinely affordable for the first time.</p>
+    </div>
+    <div class="price-card">
+      <p class="price-label">A-Glass Plus</p>
+      <p class="price-num">$10</p>
+      <p class="price-sub">per month subscription</p>
+      <p class="price-desc">Real-time human assistance via live camera feed. A trained specialist helps navigate complex or unfamiliar situations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INVEST -->
+<section id="invest" style="padding: 140px 24px; text-align:center; max-width:1100px; margin: 0 auto; position:relative;">
+  <div class="invest-glow"></div>
+  <p class="section-label reveal">Investment Opportunity</p>
+  <h2 class="reveal">Who wants to change<br>how the world sees<br>and hears?</h2>
+
+  <p class="invest-ask reveal">$500,000</p>
+  <p class="invest-eq reveal">for 15% equity</p>
+
+  <p class="invest-cta reveal">
+    A-Glass isn't just a product — it's a platform, a movement, and a market waiting for someone bold enough to lead it. Join us in making independence a right, not a privilege.
+  </p>
+
+  <div class="cta-row reveal">
+    <a href="mailto:invest@a-glass.com" class="btn-primary">Get in Touch</a>
+    <a href="#products" class="btn-outline">Explore the Tech</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 48px; display:flex; justify-content:space-between; align-items:center; max-width:1200px; margin: 0 auto;">
+  <a href="#" class="logo" style="font-size:18px;">A<span style="color:var(--accent)">-</span>Glass</a>
+  <p style="font-size:11px; color:rgba(240,240,237,0.3);">© 2025 A-Glass Technologies. All rights reserved.</p>
+  <p style="font-size:11px; color:rgba(240,240,237,0.3);">Empowering senses through AI & AR.</p>
+</footer>
+
+<script>
+  // CUSTOM CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.transform = `translate(${mx-6}px,${my-6}px)`;
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) *.12;
+    ring.style.transform = `translate(${rx-18}px,${ry-18}px)`;
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // REVEAL ON SCROLL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ANIMATED DOTS
+  let d = 0;
+  setInterval(() => {
+    d = (d + 1) % 4;
+    const el = document.getElementById('dots');
+    if (el) el.textContent = '.'.repeat(d) || '';
+  }, 400);
+</script>
+</body>
+</html>
